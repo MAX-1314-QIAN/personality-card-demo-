@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>人格牌 · 镜厅试炼</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cards-fix.css">
+  <link rel="stylesheet" href="progression.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-overrides.css">
+  <link rel="stylesheet" href="playing-cards.css">
+  <link rel="stylesheet" href="effects.css">
+  <link rel="stylesheet" href="played-cards.css">
+  <link rel="stylesheet" href="played-cards-fix.css">
+  <link rel="stylesheet" href="card-flow.css">
+  <link rel="stylesheet" href="persona-system.css">
+  <link rel="stylesheet" href="settings-polish.css">
+  <link rel="stylesheet" href="settings-return.css">
+  <link rel="stylesheet" href="settlement.css">
+  <link rel="stylesheet" href="hand-rules.css">
+  <link rel="stylesheet" href="hand-rules-reference.css">
+  <link rel="stylesheet" href="forge-flow.css">
+  <link rel="stylesheet" href="extended-flow.css">
+  <link rel="stylesheet" href="obsidian-gold-theme.css">
+</head>
+<body>
+  <section id="main-menu" class="screen main-menu">
+    <div class="menu-atmosphere"><i></i><i></i><i></i></div>
+    <div class="title-cards" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="menu-content">
+      <p class="menu-kicker">AI PERSONA POKER ROGUELIKE</p>
+      <h1>人格牌</h1>
+      <div class="title-divider"><i></i><b>◆</b><i></i></div>
+      <p class="menu-subtitle">用牌局，认识人格</p>
+      <nav class="menu-actions">
+        <button id="start-game" class="menu-primary">开始游戏<small>NEW RUN</small></button>
+        <button id="continue-game">继续游戏<small>CONTINUE</small></button>
+        <button id="open-gallery">人格图鉴<small>COLLECTION</small></button>
+        <button id="open-settings">设置<small>SETTINGS</small></button>
+        <button id="exit-game">退出游戏<small>EXIT</small></button>
+      </nav>
+    </div>
+    <footer class="menu-footer"><span>DEMO BUILD 0.3</span><span id="menu-hint">镜子会记住每一次选择</span></footer>
+  </section>
+
+  <section id="settings-screen" class="screen settings-screen hidden">
+    <header class="settings-header"><button id="settings-back">← 返回</button><div><p>OPTIONS</p><h1>设置</h1></div><span>⚙</span></header>
+    <div class="settings-layout settings-simple">
+      <main class="settings-content ornate-panel">
+        <section class="settings-pane active">
+          <div class="settings-grid-cards">
+            <section class="setting-card">
+              <header><span>◈</span><div><h2>画面</h2><small>DISPLAY</small></div></header>
+              <label class="range-row"><span>亮度</span><input id="brightness" type="range" min="70" max="120" value="100"><output id="brightness-value">100%</output></label>
+              <label class="toggle-row"><span>界面动效</span><input type="checkbox" id="ui-motion" checked><i></i></label>
+              <label class="toggle-row"><span>屏幕震动</span><input type="checkbox" id="screen-shake" checked><i></i></label>
+            </section>
+            <section class="setting-card">
+              <header><span>◖</span><div><h2>声音</h2><small>AUDIO</small></div></header>
+              <label class="range-row"><span>主音量</span><input id="master-volume" type="range" min="0" max="100" value="80"><output id="volume-value">80%</output></label>
+              <div class="sound-note"><b>本地合成音效</b><p>按钮、选牌、出牌、弃牌与结算音效统一受主音量控制。</p></div>
+            </section>
+            <section class="setting-card controls-card">
+              <header><span>⌘</span><div><h2>操作</h2><small>CONTROLS</small></div></header>
+              <div class="key-grid"><div class="key-row"><span>出牌</span><kbd>SPACE</kbd></div><div class="key-row"><span>弃牌</span><kbd>D</kbd></div><div class="key-row"><span>设置 / 返回</span><kbd>ESC</kbd></div></div>
+            </section>
+          </div>
+        </section>
+      </main>
+      <aside class="settings-help ornate-panel"><div class="help-sigil">✦</div><span class="info-mark">i</span><h2>简易设置</h2><p>只保留当前网页 Demo 中能够真实生效的选项，调整亮度和动效时会即时预览。</p><div class="shortcut-preview"><span>快速返回</span><kbd>ESC</kbd></div><div class="help-tip"><b>✦ 本地保存</b><p>保存后，下次打开 Demo 仍会沿用当前设置。</p></div></aside>
+    </div>
+    <footer class="settings-actions"><button id="return-main-menu" class="return-menu hidden">返回主界面</button><span class="settings-action-spacer"></span><button id="settings-default">恢复默认</button><button id="settings-cancel">取消</button><button id="settings-save" class="save">保存设置</button></footer>
+  </section>
+
+  <main id="battle-screen" class="screen game-frame hidden">
+    <aside class="persona-rail ornate-panel">
+      <header class="rail-head">
+        <div><span>人格总加成</span><small>PERSONA SYNERGY</small></div>
+        <div class="bonus"><b>基础分加成：<em id="persona-chip">+45</em></b><b>倍率加成：<em id="persona-mult">+2</em></b></div>
+      </header>
+      <div class="persona-list" id="personas"></div>
+      <footer class="persona-footer"><button id="open-hand-rules" class="rules-entry"><span class="mini-card">♠<i>A</i></span><div><b>牌型规则</b><small>HAND REFERENCE</small></div><em>查看 ›</em></button></footer>
+    </aside>
+
+    <section class="battle-stage">
+      <div class="table-pile" id="table-pile" role="button" tabindex="0" aria-label="查看牌库与收牌堆">
+        <span class="pile-card back-one"></span><span class="pile-card back-two"></span><span class="pile-card back-top">✦</span>
+        <b>牌堆</b><small><i id="deck-count">44</i> 张 · 已用 <i id="used-count">0</i></small>
+      </div>
+      <header class="enemy-row played-row" id="played-cards" aria-label="本手已打出的扑克牌"></header>
+
+      <div class="arc-divider"><i></i><span>✦</span><i></i></div>
+
+      <section class="score-preview ornate-panel">
+        <div><small>当前牌型</small><strong id="preview-type">等待选择</strong></div>
+        <div><small>基础分</small><strong id="preview-chips">—</strong></div>
+        <div><small>倍率</small><strong id="preview-mult">×—</strong></div>
+        <div><small>最终得分</small><strong id="preview-score">—</strong></div>
+      </section>
+
+      <section class="hand-zone">
+        <div class="status-line" id="message"><span></span>点击牌面，选择至多 5 张牌</div>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <footer class="actions">
+        <button id="play-btn" class="action play"><span>出牌</span><small>PLAY CARD · SPACE</small></button>
+        <button id="discard-btn" class="action discard"><span>弃牌</span><small>DISCARD · D</small></button>
+      </footer>
+    </section>
+
+    <aside class="boss-rail ornate-panel">
+      <button class="gear" id="new-run" aria-label="重新开始">⚙</button>
+      <header class="boss-title"><h1 id="encounter-title">Boss</h1><span id="run-node">镜厅节点 1 / 3 · THE MIRROR KEEPER</span></header>
+      <section class="boss-dialogue">
+        <div class="boss-portrait"><span></span></div>
+        <blockquote>“镜中的倒影，<br>还认识现在的你吗？”</blockquote>
+      </section>
+      <section class="protocol ornate-panel-inner">
+        <div class="protocol-icon">◈</div>
+        <div><h2>镜像协议</h2><small>REFLECTION PROTOCOL</small><p>每当你打出同花牌型，最终得分额外提高 25%。</p></div>
+      </section>
+      <section class="run-score ornate-panel-inner">
+        <div class="score-pair"><div><small>当前得分</small><strong id="score">0</strong></div><div><small>目标分数</small><strong id="target">280</strong></div></div>
+        <div class="progress"><i id="progress"></i></div>
+        <p>获得金币：<b id="earned-coins">0</b></p><p>当前金币：<b id="current-coins">0</b></p>
+      </section>
+      <section class="turns ornate-panel-inner">
+        <div><span class="turn-icon">▱</span><b>弃牌</b><strong><i id="discards">3</i> / 3</strong></div>
+        <div><span class="turn-icon">▰</span><b>出牌</b><strong><i id="hands">4</i> / 4</strong></div>
+      </section>
+      <section class="battle-log"><header>结算记录 <small>LIVE</small></header><ol id="log"></ol></section>
+    </aside>
+  </main>
+
+  <dialog id="forge-dialog" class="forge-screen">
+    <button class="dialog-x" id="dialog-x">×</button>
+    <p class="overline">局终仪式 · PERSONA FORGE</p><h2>人格铸造</h2><p id="summary" class="forge-summary"></p>
+    <nav class="forge-steps"><span data-forge-tab="0">映照</span><i></i><span data-forge-tab="1">偏转</span><i></i><span data-forge-tab="2">裂变</span></nav>
+    <section class="forge-roll-area"><div class="d20-shape"><i></i><b id="forge-roll-value">?</b></div><div class="roll-readout"><small>点数</small><strong id="forge-point">—</strong><span id="forge-tier">等待投掷</span></div></section>
+    <section class="forge-current" id="forge-current"><div class="forge-avatar"><span></span></div><div><small id="forge-mode-label">映照结果</small><h3 id="forge-result-name">尚未生成</h3><p id="forge-result-desc">投掷 D20，生成符合本局行为画像的人格牌。</p></div></section>
+    <p class="generated-title">已生成结果</p><div class="forge-generated" id="forge-generated"></div>
+    <button class="action play forge-next" id="forge-next"><span>投掷 D20</span><small>生成映照结果</small></button>
+  </dialog>
+
+  <dialog id="boss-reveal-dialog" class="boss-reveal-dialog">
+    <p class="overline">ENCOUNTER PROTOCOL</p><h2>Boss 开战</h2>
+    <div class="boss-reveal-layout"><section><div class="reveal-portrait"><span></span></div><blockquote>“我会观察你的选择。”</blockquote></section><div class="reveal-rules"><article><span>▤</span><div><small>本场规则</small><h3>镜像协议</h3><p>形成同花或同花顺时，最终得分额外 ×1.25。</p></div></article><article><span>ϟ</span><div><small>介入事件</small><h3>先手观测</h3><p>第一手有效出牌获得 +20 基础筹码。</p></div></article></div></div>
+    <footer><button id="boss-view-rules">查看牌型</button><button id="boss-start" class="boss-start">开始战斗</button></footer>
+  </dialog>
+
+  <dialog id="acquire-dialog" class="acquire-dialog">
+    <p class="overline">PERSONA ACQUIRED</p><h2>已获得人格牌</h2>
+    <div class="acquire-layout"><section class="new-persona-card"><small>新获得的人格牌</small><div class="acquire-portrait"><span></span></div><h3 id="acquire-name">人格牌</h3><div class="acquire-tags" id="acquire-tags"></div><p id="acquire-desc"></p></section><section class="equip-confirm"><h3>当前装备 <small>上限 4 张</small></h3><div class="acquire-loadout" id="acquire-loadout"></div><div class="acquire-detail"><b id="acquire-detail-name"></b><p id="acquire-detail-desc"></p></div></section></div>
+    <footer><button id="acquire-equip" class="equip-now">立即装备</button><button id="acquire-store">收入收藏</button><button id="acquire-later">稍后处理</button></footer>
+  </dialog>
+
+  <dialog id="shop-dialog" class="shop-dialog">
+    <p class="overline">幕间商店 · INTERLUDE SHOP</p>
+    <h2>在下一面镜子前，调整你的牌局</h2>
+    <p class="shop-copy">金币只在本局有效。每项服务只能购买一次。</p>
+    <div class="shop-wallet">当前金币 <strong id="shop-coins">0</strong></div>
+    <div class="shop-grid">
+      <article class="shop-item" data-service="trim">
+        <span class="shop-icon">◇</span><small>牌库整理</small><h3>剔除杂音</h3><p>从牌库中移除一张最低点数牌，提高核心牌出现概率。</p><button data-buy="trim">4 金币</button>
+      </article>
+      <article class="shop-item" data-service="temper">
+        <span class="shop-icon">♠</span><small>牌面强化</small><h3>重刻点数</h3><p>随机选择一张当前手牌，使其点数永久提高 2 级。</p><button data-buy="temper">6 金币</button>
+      </article>
+      <article class="shop-item" data-service="breath">
+        <span class="shop-icon">✦</span><small>行动扩展</small><h3>额外一次呼吸</h3><p>下一场战斗增加 1 次弃牌机会。</p><button data-buy="breath">5 金币</button>
+      </article>
+    </div>
+    <div class="shop-note" id="shop-note">Boss 的目光暂时离开了牌桌。</div>
+    <button class="action play shop-leave" id="shop-leave"><span>进入下一场</span><small>LEAVE SHOP</small></button>
+  </dialog>
+
+  <dialog id="persona-dialog" class="persona-dialog">
+    <button class="dialog-x" id="persona-close">×</button>
+    <p class="overline">PERSONA ARCHIVE / LOADOUT</p><h2>人格收藏 / 装备</h2>
+    <div class="collection-layout"><section class="collection-browser"><div class="collection-tools"><select id="persona-mode-filter"><option value="all">全部类型</option><option>映照</option><option>偏转</option><option>裂变</option></select><input id="persona-search" placeholder="搜索人格名称或效果"></div><div class="persona-library" id="persona-library"></div></section><aside class="collection-side"><h3>当前装备 <small>上限 4 张</small></h3><div class="loadout-slots" id="loadout-slots"></div><section class="persona-selected-detail"><small>选中卡牌详情</small><h3 id="library-detail-name">选择一张人格牌</h3><div id="library-detail-tags" class="acquire-tags"></div><p id="library-detail-desc">查看完整效果，并决定装备或卸下。</p><button id="library-toggle-equip">装备</button></section><p class="library-note" id="library-note">效果按照 01 → 02 → 03 → 04 的顺序生效。</p></aside></div>
+    <button class="action play library-done" id="persona-done"><span>保存装备</span><small>返回主界面</small></button>
+  </dialog>
+
+  <dialog id="deck-dialog" class="deck-dialog">
+    <button class="dialog-x" id="deck-close">×</button><p class="overline">CARD ARCHIVE</p><h2>牌库查看</h2>
+    <nav class="deck-tabs"><button data-deck-tab="deck" class="active">当前牌库</button><button data-deck-tab="used">已用牌</button><button data-deck-tab="discarded">已弃牌</button></nav>
+    <div class="deck-stats"><span>总数 <b id="deck-total">0</b></span><span>可选 <b id="deck-selectable">0</b></span><button id="deck-target-mode">选择强化目标</button></div>
+    <div class="deck-grid" id="deck-grid"></div>
+    <section class="deck-detail"><div class="deck-mini" id="deck-detail-card">♠ A</div><div><small>当前选择</small><h3 id="deck-detail-name">尚未选择</h3><p id="deck-detail-desc">开启目标选择后，可以选中一张牌获得本局 +3 计分筹码。</p></div></section>
+    <footer><button id="deck-confirm" disabled>确认选择</button><button id="deck-done">关闭</button></footer>
+  </dialog>
+
+  <dialog id="choice-dialog" class="choice-dialog">
+    <p class="overline">FORGE CANDIDATES</p><h2>选择一张人格牌</h2><p>从三种人格倒影中选择一张加入你的收藏。</p>
+    <div class="choice-layout"><div class="choice-cards" id="choice-cards"></div><aside class="choice-detail"><small>已选人格牌</small><h3 id="choice-name">请选择</h3><div class="acquire-tags" id="choice-tags"></div><p id="choice-desc">选择左侧卡牌查看完整规则。</p><section><b>AI 推荐理由</b><p id="choice-reason">将根据本局行为数据推荐最适合的结果。</p></section></aside></div>
+    <footer><button id="choice-confirm" disabled>选择此人格</button><button id="choice-back">返回铸造</button></footer>
+  </dialog>
+
+  <dialog id="report-dialog" class="report-dialog">
+    <p class="overline">RUN PERSONA REPORT</p><h2>局终人格报告</h2>
+    <div class="report-hero"><div class="report-avatar"><span></span></div><div><h3 id="report-title">谨慎的终局者</h3><div class="acquire-tags"><span>克制</span><span>终局</span><span>专注</span></div><p id="report-copy">你在本局中展现了稳定的判断力，并在关键时刻保留了重要资源。</p></div></div>
+    <h3 class="report-section-title">行为证据</h3><section class="report-metrics" id="report-metrics"></section>
+    <h3 class="report-section-title">数据依据</h3><ul class="report-evidence" id="report-evidence"></ul>
+    <footer><button id="report-details">查看牌局详情</button><button id="report-forge">开始人格铸造</button></footer>
+  </dialog>
+
+  <dialog id="settlement-dialog" class="settlement-dialog">
+    <div class="settlement-aura" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="result-emblem" id="result-emblem">♛</div>
+    <p class="overline" id="result-overline">BATTLE COMPLETE</p>
+    <h2 id="result-title">战斗胜利</h2>
+    <p class="result-subtitle" id="result-subtitle">你成功击败了镜厅守卫。</p>
+    <section class="result-score"><small>最终得分</small><strong id="result-score">0</strong><span>目标 <b id="result-target">0</b></span></section>
+    <section class="result-rewards" id="result-rewards"><p>获得奖励</p><div><article><span>◉</span><small>获得金币</small><b id="result-coins">0</b></article><article><span>✦</span><small>剩余出牌</small><b id="result-hands">0</b></article></div></section>
+    <section class="result-failure" id="result-failure"><span>距离目标还差</span><strong id="result-gap">0</strong><small>本局行为仍可用于人格铸造</small></section>
+    <footer class="result-actions"><button id="result-menu">返回主界面</button><button id="result-retry">重新开始</button><button id="result-primary" class="primary-result">领取奖励</button></footer>
+  </dialog>
+
+  <dialog id="hand-rules-dialog" class="hand-rules-dialog">
+    <button class="dialog-x" id="hand-rules-close">×</button>
+    <header class="rules-head"><p class="overline">帮助 / 规则说明</p><h2>基础计分图鉴</h2><p>战斗中使用扑克牌组合，可获得不同的基础筹码和基础倍率。</p></header>
+    <div class="rules-columns"><span>序号</span><span>牌型</span><span>基础筹码</span><span>倍率</span></div>
+    <div class="hand-rules-list">
+      <article><b class="rule-rank">01</b><span class="rule-icon">♠</span><div><h3>高牌</h3><small>HIGH CARD</small><p>未形成其他牌型，计算点数最高的一张牌。</p></div><strong>最高点数 +5</strong><em>×1</em></article>
+      <article><b class="rule-rank">02</b><span class="rule-icon">♣♣</span><div><h3>对子</h3><small>PAIR</small><p>两张点数相同的牌。</p></div><strong>10</strong><em>×2</em></article>
+      <article><b class="rule-rank">03</b><span class="rule-icon">♠♠<br>♥♥</span><div><h3>两对</h3><small>TWO PAIR</small><p>两组不同点数的对子。</p></div><strong>15</strong><em>×2</em></article>
+      <article><b class="rule-rank">04</b><span class="rule-icon">♦♦♦</span><div><h3>三条</h3><small>THREE OF A KIND</small><p>三张点数相同的牌。</p></div><strong>20</strong><em>×3</em></article>
+      <article><b class="rule-rank">05</b><span class="rule-icon sequence">5 6 7 8 9</span><div><h3>顺子</h3><small>STRAIGHT</small><p>五张点数连续的牌；A 可作为最高或最低点。</p></div><strong>30</strong><em>×4</em></article>
+      <article><b class="rule-rank">06</b><span class="rule-icon red">♥ ♥ ♥ ♥ ♥</span><div><h3>同花</h3><small>FLUSH</small><p>五张花色相同、点数不连续的牌。</p></div><strong>35</strong><em>×4</em></article>
+      <article><b class="rule-rank">07</b><span class="rule-icon">♣♣♣<br>♦♦</span><div><h3>葫芦</h3><small>FULL HOUSE</small><p>一组三条与一组对子同时成立。</p></div><strong>45</strong><em>×4</em></article>
+      <article><b class="rule-rank">08</b><span class="rule-icon">♠♠♠♠</span><div><h3>四条</h3><small>FOUR OF A KIND</small><p>四张点数相同的牌。</p></div><strong>60</strong><em>×7</em></article>
+      <article class="top-rule"><b class="rule-rank">09</b><span class="rule-icon red">10 J Q K A</span><div><h3>同花顺</h3><small>STRAIGHT FLUSH</small><p>五张花色相同且点数连续的牌。</p></div><strong>100</strong><em>×8</em></article>
+    </div>
+    <footer class="rules-foot"><p><b>最终得分</b> =（基础筹码 + 计分牌点数 + 人格筹码）×（基础倍率 + 人格倍率）× 独立倍率</p><button id="hand-rules-done">了解规则</button></footer>
+  </dialog>
+  <script src="game.js"></script>
+  <script src="shell.js"></script>
+  <script src="audio-effects.js"></script>
+</body>
+</html>
