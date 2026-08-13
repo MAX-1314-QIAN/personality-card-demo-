@@ -6,3 +6,45 @@
 .screen.screen-enter{animation:screenReveal .42s ease both}.enemy-card{animation:enemyBreath 3.8s ease-in-out infinite}.enemy-card:nth-child(2){animation-delay:.3s}.enemy-card:nth-child(3){animation-delay:.6s}.enemy-card:nth-child(4){animation-delay:.9s}.enemy-card:nth-child(5){animation-delay:1.2s}.score-pop{animation:scorePop .45s ease}.menu-actions .menu-primary{animation:buttonPulse 3s ease-in-out infinite}.title-cards{animation:enemyBreath 5s ease-in-out infinite}.main-menu:after{animation:sigilSpin 90s linear infinite}.card.playing-card:hover{transform:translateY(-8px)!important;box-shadow:0 0 18px #b799ed4d,0 16px 24px #000c}.persona:after{animation:enemyBreath 2.7s ease-in-out infinite}.action:not(:disabled):active,.menu-actions button:active{transform:translateY(2px);filter:brightness(1.25)}.progress i{position:relative}.progress i:after{content:"";position:absolute;right:0;top:-4px;width:5px;height:19px;background:#eee1ff;box-shadow:0 0 14px #c5a4ff}.shop-item:not(.sold):hover{transform:translateY(-4px);border-color:#a889cf;box-shadow:0 12px 25px #0008,inset 0 0 18px #8968c21c}.shop-item{transition:.2s}.settings-content,.settings-help{animation:screenReveal .35s ease}
 .reduce-motion .enemy-card,.reduce-motion .menu-primary,.reduce-motion .title-cards,.reduce-motion .main-menu:after,.reduce-motion .persona:after{animation:none!important}
 .cards.opening-deal-pending .playing-card{opacity:0!important;pointer-events:none}.cards.opening-deal-active{filter:drop-shadow(0 0 12px #d59a3f55)}.cards.opening-deal-active .playing-card{pointer-events:none}.table-pile{pointer-events:auto}.table-pile.dealing{animation:openingPilePulse .55s ease-in-out infinite alternate}@keyframes openingPilePulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+
+/* Battle feedback layers. They add rhythm without changing layout or rules. */
+@keyframes selectedCardGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+@keyframes resolutionPulse{0%{box-shadow:inset 0 0 0 1px #c68b3444,0 0 0 #d89a4300}42%{box-shadow:inset 0 0 34px #d18b2b20,0 0 28px #d89a4348}100%{box-shadow:inset 0 0 0 1px #c68b3444,0 0 0 #d89a4300}}
+@keyframes numberTick{0%{transform:translateY(5px) scale(.92);opacity:.55;color:#a97a3c}55%{transform:translateY(-2px) scale(1.12);opacity:1;color:#ffe1a0}100%{transform:none;opacity:1}}
+@keyframes battleImpact{0%,100%{transform:translate(0)}18%{transform:translate(-3px,1px)}38%{transform:translate(3px,-1px)}58%{transform:translate(-1px,1px)}78%{transform:translate(1px,0)}}
+@keyframes bossRuleHit{0%,100%{filter:brightness(1)}35%{filter:brightness(1.38);box-shadow:inset 0 0 32px #b765263d,0 0 25px #b84f2445}}
+@keyframes personaHit{0%,100%{filter:brightness(1)}45%{filter:brightness(1.3);box-shadow:inset 4px 0 #edba60,0 0 22px #d08d3638}}
+@keyframes battleFloat{0%{opacity:0;transform:translate(-50%,18px) scale(.72)}20%{opacity:1;transform:translate(-50%,0) scale(1.08)}72%{opacity:1;transform:translate(-50%,-12px) scale(1)}100%{opacity:0;transform:translate(-50%,-31px) scale(.9)}}
+@keyframes playedCardArrival{0%{filter:brightness(1.7);box-shadow:0 0 34px #e0a84eaa,0 18px 28px #000}100%{filter:brightness(1);box-shadow:0 10px 20px #0009}}
+@keyframes progressGlint{from{transform:translateX(-180%) skewX(-20deg)}to{transform:translateX(650%) skewX(-20deg)}}
+
+.cards .playing-card.selected{animation:selectedCardGlow 1.15s ease-in-out infinite}
+.score-preview.resolution-pulse{animation:resolutionPulse .34s ease-out}
+.score-preview.resolution-pulse strong{animation:numberTick .3s ease-out}
+.allow-shake .battle-stage.battle-impact{animation:battleImpact .28s ease-out}
+.boss-rail.boss-rule-hit .protocol{animation:bossRuleHit .48s ease-out}
+.persona.persona-hit{animation:personaHit .5s ease-out}
+.played-row .played-card:not(.settled){animation:playedDeal .38s cubic-bezier(.2,.8,.2,1) both,playedCardArrival .65s ease-out .3s both}
+.battle-float{
+  position:absolute;z-index:70;left:50%;top:42%;pointer-events:none;
+  color:#f2ca78;font:700 clamp(32px,4vw,58px) Georgia,"Noto Serif SC";
+  letter-spacing:.03em;text-shadow:0 3px 2px #000,0 0 18px #d88b31,0 0 42px #8d531f;
+  animation:battleFloat .92s cubic-bezier(.17,.76,.25,1) both;
+}
+.battle-float.boss{top:28%;color:#d77d59;text-shadow:0 3px 2px #000,0 0 22px #a34026}
+.battle-float.persona{top:34%;font-size:clamp(20px,2.2vw,34px);color:#f0d398}
+.progress i{overflow:visible}
+.progress i:before{content:"";position:absolute;inset:0 auto 0 0;width:22%;background:linear-gradient(90deg,transparent,#fff3bd99,transparent);animation:progressGlint 2.8s ease-in-out infinite}
+
+/* Obsidian-gold tuning for legacy feedback rules. */
+@keyframes scorePop{0%{transform:scale(1)}35%{transform:scale(1.24);color:#ffe0a0;text-shadow:0 0 22px #d88f35}100%{transform:scale(1)}}
+@keyframes buttonPulse{0%,100%{box-shadow:inset 0 0 0 3px #100d08,inset 0 0 0 4px #7f5629,0 0 0 #cb872c00}50%{box-shadow:inset 0 0 0 3px #100d08,inset 0 0 0 4px #c08a42,0 0 25px #c7802d42}}
+.card.playing-card:hover{box-shadow:0 0 18px #d99a454d,0 16px 24px #000c}
+.progress i:after{background:#fff0b9;box-shadow:0 0 14px #dda041}
+.persona:after{color:#d89b45;text-shadow:0 0 14px #c9802e}
+
+.reduce-motion .cards .playing-card.selected,.reduce-motion .score-preview.resolution-pulse,
+.reduce-motion .score-preview.resolution-pulse strong,.reduce-motion .battle-stage.battle-impact,
+.reduce-motion .boss-rail.boss-rule-hit .protocol,.reduce-motion .persona.persona-hit,
+.reduce-motion .played-row .played-card:not(.settled),.reduce-motion .battle-float,
+.reduce-motion .progress i:before{animation:none!important}

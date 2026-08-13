@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="played-cards.css">
   <link rel="stylesheet" href="played-cards-fix.css">
   <link rel="stylesheet" href="card-flow.css">
+  <link rel="stylesheet" href="hand-sort.css">
   <link rel="stylesheet" href="persona-system.css">
   <link rel="stylesheet" href="settings-polish.css">
   <link rel="stylesheet" href="settings-return.css">
@@ -22,7 +23,9 @@
   <link rel="stylesheet" href="hand-rules-reference.css">
   <link rel="stylesheet" href="forge-flow.css">
   <link rel="stylesheet" href="extended-flow.css">
+  <link rel="stylesheet" href="report-metrics.css">
   <link rel="stylesheet" href="obsidian-gold-theme.css">
+  <link rel="stylesheet" href="art-assets.css">
 </head>
 <body>
   <section id="main-menu" class="screen main-menu">
@@ -101,6 +104,11 @@
 
       <section class="hand-zone">
         <div class="status-line" id="message"><span></span>点击牌面，选择至多 5 张牌</div>
+        <div class="hand-sort" role="group" aria-label="手牌排序方式">
+          <span>手牌排序</span>
+          <button id="sort-by-rank" class="active" type="button" aria-pressed="true">大小</button>
+          <button id="sort-by-suit" type="button" aria-pressed="false">花色</button>
+        </div>
         <div class="cards" id="cards"></div>
       </section>
 
@@ -114,12 +122,12 @@
       <button class="gear" id="new-run" aria-label="重新开始">⚙</button>
       <header class="boss-title"><h1 id="encounter-title">Boss</h1><span id="run-node">镜厅节点 1 / 3 · THE MIRROR KEEPER</span></header>
       <section class="boss-dialogue">
-        <div class="boss-portrait"><span></span></div>
+        <div class="boss-portrait has-art"><span></span></div>
         <blockquote>“镜中的倒影，<br>还认识现在的你吗？”</blockquote>
       </section>
       <section class="protocol ornate-panel-inner">
         <div class="protocol-icon">◈</div>
-        <div><h2>镜像协议</h2><small>REFLECTION PROTOCOL</small><p>每当你打出同花牌型，最终得分额外提高 25%。</p></div>
+        <div><h2 id="active-boss-rule">等待揭示</h2><small>ENCOUNTER PROTOCOL</small><p id="active-boss-rule-desc">开始战斗前将显示本场 Boss 规则。</p></div>
       </section>
       <section class="run-score ornate-panel-inner">
         <div class="score-pair"><div><small>当前得分</small><strong id="score">0</strong></div><div><small>目标分数</small><strong id="target">280</strong></div></div>
@@ -146,7 +154,7 @@
 
   <dialog id="boss-reveal-dialog" class="boss-reveal-dialog">
     <p class="overline">ENCOUNTER PROTOCOL</p><h2>Boss 开战</h2>
-    <div class="boss-reveal-layout"><section><div class="reveal-portrait"><span></span></div><blockquote>“我会观察你的选择。”</blockquote></section><div class="reveal-rules"><article><span>▤</span><div><small>本场规则</small><h3>镜像协议</h3><p>形成同花或同花顺时，最终得分额外 ×1.25。</p></div></article><article><span>ϟ</span><div><small>介入事件</small><h3>先手观测</h3><p>第一手有效出牌获得 +20 基础筹码。</p></div></article></div></div>
+    <div class="boss-reveal-layout"><section><div class="reveal-portrait has-art"><span></span></div><blockquote id="boss-reveal-quote">“我会观察你的选择。”</blockquote></section><div class="reveal-rules"><article><span>▤</span><div><small>本场规则</small><h3 id="boss-rule-name">等待揭示</h3><p id="boss-rule-desc">Boss 正在选择审判规则。</p></div></article><article><span>ϟ</span><div><small>介入事件</small><h3 id="boss-event-name">等待介入</h3><p id="boss-event-desc">一项额外事件将在开战前发生。</p></div></article></div></div>
     <footer><button id="boss-view-rules">查看牌型</button><button id="boss-start" class="boss-start">开始战斗</button></footer>
   </dialog>
 
@@ -194,13 +202,13 @@
 
   <dialog id="choice-dialog" class="choice-dialog">
     <p class="overline">FORGE CANDIDATES</p><h2>选择一张人格牌</h2><p>从三种人格倒影中选择一张加入你的收藏。</p>
-    <div class="choice-layout"><div class="choice-cards" id="choice-cards"></div><aside class="choice-detail"><small>已选人格牌</small><h3 id="choice-name">请选择</h3><div class="acquire-tags" id="choice-tags"></div><p id="choice-desc">选择左侧卡牌查看完整规则。</p><section><b>AI 推荐理由</b><p id="choice-reason">将根据本局行为数据推荐最适合的结果。</p></section></aside></div>
+    <div class="choice-layout"><div class="choice-cards" id="choice-cards"></div><aside class="choice-detail"><small>已选人格牌</small><h3 id="choice-name">请选择</h3><div class="acquire-tags" id="choice-tags"></div><p id="choice-desc">选择左侧卡牌查看完整规则。</p><section><b>画像推荐理由</b><p id="choice-reason">将根据本局行为数据推荐最适合的结果。</p></section></aside></div>
     <footer><button id="choice-confirm" disabled>选择此人格</button><button id="choice-back">返回铸造</button></footer>
   </dialog>
 
   <dialog id="report-dialog" class="report-dialog">
     <p class="overline">RUN PERSONA REPORT</p><h2>局终人格报告</h2>
-    <div class="report-hero"><div class="report-avatar"><span></span></div><div><h3 id="report-title">谨慎的终局者</h3><div class="acquire-tags"><span>克制</span><span>终局</span><span>专注</span></div><p id="report-copy">你在本局中展现了稳定的判断力，并在关键时刻保留了重要资源。</p></div></div>
+    <div class="report-hero"><div class="report-avatar"><span></span></div><div><h3 id="report-title">谨慎的终局者</h3><div class="acquire-tags" id="report-tags"><span>克制</span><span>终局</span><span>专注</span></div><p id="report-copy">你在本局中展现了稳定的判断力，并在关键时刻保留了重要资源。</p></div></div>
     <h3 class="report-section-title">行为证据</h3><section class="report-metrics" id="report-metrics"></section>
     <h3 class="report-section-title">数据依据</h3><ul class="report-evidence" id="report-evidence"></ul>
     <footer><button id="report-details">查看牌局详情</button><button id="report-forge">开始人格铸造</button></footer>
